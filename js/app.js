@@ -8,31 +8,24 @@
     future: { label: "Future", es: "futuro" },
   };
   const PERSONS = ["yo", "tú", "él / ella / usted", "nosotros", "ellos / ellas / ustedes"];
-  const MASTERED = 3; // perfect rounds in a row
   const SETTINGS_KEY = "verbos.settings.v1";
-  const PROGRESS_KEY = "verbos.progress.v1";
 
-  // ---------------------------------------------------------------- storage
-  function load(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? { ...fallback, ...JSON.parse(raw) } : { ...fallback };
-    } catch {
-      return { ...fallback };
-    }
-  }
-  function save(key, value) {
-    try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* private mode */ }
-  }
-
-  let settings = load(SETTINGS_KEY, {
+  // ---------------------------------------------------------------- settings
+  const DEFAULTS = {
     tenses: ["present", "preterite", "future"],
     range: 25,
-    order: "smart",
+    order: "random",
     accents: "lenient",
-  });
-  // progress[inf] = { seen, streak, last (0..1), perfect }
-  let progress = load(PROGRESS_KEY, {});
+  };
+  let settings = { ...DEFAULTS };
+  try {
+    settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") };
+  } catch { /* ignore */ }
+  if (!["random", "rank"].includes(settings.order)) settings.order = "random";
+
+  function saveSettings() {
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* private mode */ }
+  }
 
   // ---------------------------------------------------------------- text helpers
   const PRONOUNS = /^(yo|t[uú]|[eé]l|ella|usted|ud\.?|nosotros|nosotras|ellos|ellas|ustedes|uds\.?)\s+/;
@@ -46,16 +39,13 @@
   // "right" | "almost" (only accents differ) | "wrong"
   function grade(given, expected) {
     const g = clean(given);
-    if (!g) return "wrong";
     if (g === expected) return "right";
-    if (stripAccents(g) === stripAccents(expected)) return "almost";
+    if (stripAccents(g) === stripAccents(expected)) return settings.accents === "lenient" ? "almost" : "wrong";
     return "wrong";
   }
-  function counts(result) {
-    return result === "right" || (result === "almost" && settings.accents === "lenient");
-  }
+  const isDone = (result) => result === "right" || result === "almost";
 
-  // a' -> á, n~ -> ñ, u: -> ü (handy on keyboards without Spanish layout)
+  // a' -> á, n~ -> ñ, u: -> ü (handy on keyboards without a Spanish layout)
   const SHORTCUTS = [
     [/a'/g, "á"], [/e'/g, "é"], [/i'/g, "í"], [/o'/g, "ó"], [/u'/g, "ú"],
     [/A'/g, "Á"], [/E'/g, "É"], [/I'/g, "Í"], [/O'/g, "Ó"], [/U'/g, "Ú"],
@@ -79,10 +69,9 @@
   // ---------------------------------------------------------------- DOM
   const $ = (id) => document.getElementById(id);
   const el = {
-    stats: $("stats"),
+    info: $("stats"),
     english: $("english"),
     rank: $("rank"),
-    stepInf: $("step-inf"),
     infInput: $("inf-input"),
     infCheck: $("inf-check"),
     infHint: $("inf-hint"),
@@ -91,10 +80,8 @@
     infFeedback: $("inf-feedback"),
     stepForms: $("step-forms"),
     grid: $("grid"),
-    formsCheck: $("forms-check"),
     formsReveal: $("forms-reveal"),
-    result: $("result"),
-    score: $("score"),
+    formsStatus: $("forms-status"),
     next: $("next"),
     filter: $("filter"),
     verbList: $("verb-list"),
@@ -104,43 +91,20 @@
   // ---------------------------------------------------------------- round state
   let round = null;
   const recent = [];
-  const session = { verbs: 0, right: 0, total: 0 };
 
   function activeTenses() {
     return Object.keys(TENSES).filter((t) => settings.tenses.includes(t));
   }
 
-  function pool() {
-    return VERBS.slice(0, settings.range);
-  }
-
   function pickVerb() {
-    const list = pool();
-    const avoid = new Set(recent.slice(-Math.min(4, list.length - 1)));
-    const candidates = list.filter((v) => !avoid.has(v.inf));
-
+    const list = VERBS.slice(0, settings.range);
     if (settings.order === "rank") {
       const last = recent.length ? VERBS.findIndex((v) => v.inf === recent[recent.length - 1]) : -1;
       return list[(last + 1) % list.length];
     }
-    if (settings.order === "random") {
-      return candidates[Math.floor(Math.random() * candidates.length)];
-    }
-    // smart: missed verbs most often, new verbs next, mastered ones rarely
-    const weight = (v) => {
-      const p = progress[v.inf];
-      if (!p || !p.seen) return 2;
-      if (p.streak === 0) return 5 + (1 - p.last) * 3;
-      if (p.streak >= MASTERED) return 0.3;
-      return 1.5 / p.streak;
-    };
-    const weights = candidates.map(weight);
-    let r = Math.random() * weights.reduce((a, b) => a + b, 0);
-    for (let i = 0; i < candidates.length; i++) {
-      r -= weights[i];
-      if (r <= 0) return candidates[i];
-    }
-    return candidates[candidates.length - 1];
+    const avoid = new Set(recent.slice(-Math.min(5, list.length - 1)));
+    const candidates = list.filter((v) => !avoid.has(v.inf));
+    return candidates[Math.floor(Math.random() * candidates.length)];
   }
 
   function startRound(verb) {
@@ -152,7 +116,6 @@
       verb,
       tenses: activeTenses(),
       stage: "inf", // inf -> forms -> done
-      infRight: false,
       hints: 0,
       inputs: [],
     };
@@ -170,9 +133,8 @@
     setFeedback("", "");
 
     el.stepForms.hidden = true;
-    el.result.hidden = true;
-    el.formsCheck.hidden = false;
     el.formsReveal.hidden = false;
+    setStatus("", "");
     buildGrid();
 
     showView("practice");
@@ -196,6 +158,10 @@
           `<input id="${id}" class="answer" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
         const input = row.querySelector("input");
         input.dataset.expected = verb[t][i];
+        input.addEventListener("blur", () => gradeBox(input));
+        input.addEventListener("input", () => {
+          input.classList.remove("right", "almost", "wrong");
+        });
         round.inputs.push(input);
         box.appendChild(row);
       });
@@ -207,6 +173,10 @@
     el.infFeedback.textContent = text;
     el.infFeedback.className = "feedback " + kind;
   }
+  function setStatus(text, kind) {
+    el.formsStatus.textContent = text;
+    el.formsStatus.className = "forms-status " + kind;
+  }
 
   // ---------------------------------------------------------------- step 1: infinitive
   function checkInfinitive() {
@@ -216,43 +186,33 @@
     if (!given) { el.infInput.focus(); return; }
 
     const result = grade(given, verb.inf);
-    if (counts(result)) {
-      round.infRight = round.hints === 0;
+    if (isDone(result)) {
       el.infInput.value = verb.inf;
-      finishInfinitive(result === "almost" ? "almost" : "right",
-        result === "almost" ? `Almost: it's spelled ${verb.inf}.` : "¡Correcto!");
+      finishInfinitive(result, result === "almost" ? "Right, just watch the accent." : "¡Correcto!");
       return;
     }
     const synonym = verb.also.find((a) => stripAccents(a) === stripAccents(given));
     if (synonym) {
+      el.infInput.className = "answer inf almost";
       setFeedback(`“${synonym}” can also mean that, but here we're after a different verb. Try again.`, "info");
-      el.infInput.select();
-      return;
+    } else {
+      el.infInput.className = "answer inf wrong";
+      setFeedback("Not quite. Try again, or use Hint or Show answer.", "wrong");
     }
-    if (result === "almost") {
-      // strict mode: accents matter
-      round.infRight = false;
-      finishInfinitive("wrong", `Check the accent: it's ${verb.inf}.`);
-      el.infInput.value = verb.inf;
-      return;
-    }
-    round.infRight = false;
-    el.infInput.value = verb.inf;
-    finishInfinitive("wrong", `The answer is ${verb.inf}.`);
+    el.infInput.select();
   }
 
-  function giveUpInfinitive() {
+  function showInfinitive() {
     if (round.stage !== "inf") return;
-    round.infRight = false;
     el.infInput.value = round.verb.inf;
-    finishInfinitive("wrong", `The answer is ${round.verb.inf}.`);
+    finishInfinitive("revealed", `It's ${round.verb.inf}.`);
   }
 
   function hint() {
     if (round.stage !== "inf") return;
     const inf = round.verb.inf;
     round.hints = Math.min(round.hints + 1, inf.length - 1);
-    el.hintText.textContent = inf.slice(0, round.hints) + " _".repeat(inf.length - round.hints).replace(/^ /, "");
+    el.hintText.textContent = inf.slice(0, round.hints) + " _".repeat(inf.length - round.hints);
     el.infInput.focus();
   }
 
@@ -264,89 +224,76 @@
     el.infHint.hidden = true;
     el.infGiveup.hidden = true;
     el.hintText.textContent = "";
-    setFeedback(message + " Now conjugate it:", kind === "almost" ? "info" : kind);
+    setFeedback(message + " Now conjugate it:", kind === "revealed" ? "" : kind === "almost" ? "info" : "right");
     el.stepForms.hidden = false;
     round.inputs[0].focus();
   }
 
   // ---------------------------------------------------------------- step 2: forms
-  function checkForms(reveal = false) {
+  function gradeBox(input) {
+    if (!round || round.stage !== "forms" || input.readOnly) return;
+    input.classList.remove("right", "almost", "wrong");
+    if (!input.value.trim()) return;
+    const result = grade(input.value, input.dataset.expected);
+    input.classList.add(result);
+    if (isDone(result)) input.value = clean(input.value); // drop a typed pronoun, tidy case
+    if (result === "right") input.readOnly = true; // locked in; yellow stays editable
+    checkComplete();
+  }
+
+  const settled = (i) => i.classList.contains("right") || i.classList.contains("almost");
+
+  function checkComplete() {
+    if (round.inputs.every(settled)) {
+      round.stage = "done";
+      el.formsReveal.hidden = true;
+      setStatus("¡Perfecto! All done.", "right");
+      el.next.focus();
+    }
+  }
+
+  function revealAnswers() {
     if (round.stage !== "forms") return;
     round.stage = "done";
-
-    let right = round.infRight ? 1 : 0;
-    const total = round.inputs.length + 1;
-
     for (const input of round.inputs) {
-      const expected = input.dataset.expected;
-      const result = reveal && !input.value.trim() ? "wrong" : grade(input.value, expected);
+      if (input.readOnly) continue; // already right
       input.readOnly = true;
-      input.classList.add(result);
-      if (counts(result)) right++;
-      if (result !== "right") {
-        const note = document.createElement("div");
-        note.className = "correction " + result;
-        note.textContent = (result === "almost" ? "accent: " : "→ ") + expected;
-        input.closest(".row").appendChild(note);
-      }
+      const note = document.createElement("div");
+      note.className = "correction";
+      note.textContent = "→ " + input.dataset.expected;
+      input.closest(".row").appendChild(note);
     }
-
-    // progress
-    const p = progress[round.verb.inf] || { seen: 0, streak: 0, last: 0, perfect: 0 };
-    const frac = right / total;
-    p.seen++;
-    p.last = frac;
-    if (frac === 1) { p.streak++; p.perfect++; } else { p.streak = 0; }
-    progress[round.verb.inf] = p;
-    save(PROGRESS_KEY, progress);
-
-    session.verbs++;
-    session.right += right;
-    session.total += total;
-
-    const msg = frac === 1 ? "¡Perfecto! " : frac >= 0.8 ? "¡Muy bien! " : frac >= 0.5 ? "Not bad. " : "Keep at it. ";
-    el.score.innerHTML = `${msg}<b>${right}</b> / ${total} correct` +
-      (p.streak >= MASTERED ? ` · <span title="${p.streak} perfect rounds in a row">mastered ★</span>` : "");
-    el.formsCheck.hidden = true;
     el.formsReveal.hidden = true;
-    el.result.hidden = false;
+    setStatus("", "");
     el.next.focus();
-    renderStats();
   }
 
-  function focusNextEmpty(from) {
+  // Enter: grade this box, then go to the next box that still needs work
+  function advanceFrom(input) {
+    gradeBox(input);
+    if (round.stage !== "forms") return;
     const inputs = round.inputs;
-    const start = inputs.indexOf(from);
+    const start = inputs.indexOf(input);
+    const open = (i) => !settled(i);
     for (let k = 1; k <= inputs.length; k++) {
-      const candidate = inputs[(start + k) % inputs.length];
-      if (!candidate.value.trim()) { candidate.focus(); return true; }
+      const c = inputs[(start + k) % inputs.length];
+      if (open(c) && !c.value.trim()) { c.focus(); return; }
     }
-    return false;
+    for (let k = 1; k <= inputs.length; k++) {
+      const c = inputs[(start + k) % inputs.length];
+      if (open(c)) { c.focus(); c.select(); return; }
+    }
   }
 
-  // ---------------------------------------------------------------- stats
-  function renderStats() {
-    const list = pool();
-    const mastered = list.filter((v) => (progress[v.inf]?.streak || 0) >= MASTERED).length;
-    const pct = Math.round((mastered / list.length) * 100);
-    const sessionPct = session.total ? Math.round((session.right / session.total) * 100) : null;
+  // ---------------------------------------------------------------- info line
+  function renderInfo() {
     const tenseNames = activeTenses().map((t) => TENSES[t].label.toLowerCase()).join(", ");
-    el.stats.innerHTML =
-      `<span>Mastered <b>${mastered}</b> of ${list.length}<span class="bar"><span style="width:${pct}%"></span></span></span>` +
-      `<span>This session: <b>${session.verbs}</b> verb${session.verbs === 1 ? "" : "s"}` +
-      (sessionPct === null ? "" : `, <b>${sessionPct}%</b> right`) + `</span>` +
+    el.info.innerHTML =
+      `<span>${settings.range === 100 ? "All 100" : "Top " + settings.range} verbs</span>` +
       `<span>Tenses: ${tenseNames}</span>`;
   }
 
   // ---------------------------------------------------------------- verb list
-  function status(v) {
-    const p = progress[v.inf];
-    if (!p || !p.seen) return "new";
-    if (p.streak >= MASTERED) return "mastered";
-    if (p.streak > 0) return "good";
-    return "learning";
-  }
-
   function renderList() {
     const q = stripAccents(el.filter.value.trim().toLowerCase());
     const items = VERBS.filter((v) =>
@@ -356,17 +303,13 @@
       return;
     }
     el.verbList.innerHTML = items.map((v) => {
-      const p = progress[v.inf];
-      const tally = p && p.seen ? `${p.seen}× practiced · ${Math.round(p.last * 100)}% last time` : "";
       const rows = PERSONS.map((person, i) =>
         `<tr><td>${person}</td><td>${v.present[i]}</td><td>${v.preterite[i]}</td><td>${v.future[i]}</td></tr>`).join("");
       return `<details class="verb-item">
         <summary>
           <span class="num">${v.rank}</span>
-          <span class="dot ${status(v)}" title="${status(v)}"></span>
           <span class="sp">${v.inf}</span>
           <span class="en">${escapeHtml(v.en)}</span>
-          <span class="tally">${tally}</span>
         </summary>
         <div class="verb-detail">
           <table class="conj-table">
@@ -407,9 +350,9 @@
       order: f.querySelector("[name=order]:checked").value,
       accents: f.querySelector("[name=accents]:checked").value,
     };
-    save(SETTINGS_KEY, settings);
-    renderStats();
-    // a round that hasn't been answered yet is restarted with the new tenses / range
+    saveSettings();
+    renderInfo();
+    // a round still in progress restarts with the new tenses / range
     if ((changedTenses || changedRange) && round && round.stage !== "done") {
       recent.pop();
       startRound(changedRange && round.verb.rank > settings.range ? null : round.verb);
@@ -419,13 +362,15 @@
   // ---------------------------------------------------------------- events
   el.infCheck.addEventListener("click", checkInfinitive);
   el.infHint.addEventListener("click", hint);
-  el.infGiveup.addEventListener("click", giveUpInfinitive);
-  el.formsCheck.addEventListener("click", () => checkForms(false));
-  el.formsReveal.addEventListener("click", () => checkForms(true));
+  el.infGiveup.addEventListener("click", showInfinitive);
+  el.formsReveal.addEventListener("click", revealAnswers);
   el.next.addEventListener("click", () => startRound());
 
   document.addEventListener("input", (e) => {
     if (e.target.classList?.contains("answer")) applyShortcuts(e.target);
+  });
+  el.infInput.addEventListener("input", () => {
+    if (round?.stage === "inf") el.infInput.className = "answer inf";
   });
 
   document.addEventListener("keydown", (e) => {
@@ -437,7 +382,7 @@
       checkInfinitive();
     } else if (round.stage === "forms" && round.inputs.includes(t)) {
       e.preventDefault();
-      if (!focusNextEmpty(t)) checkForms(false);
+      advanceFrom(t);
     } else if (round.stage === "done" && (t === document.body || t === el.next || t.classList?.contains("answer"))) {
       e.preventDefault();
       startRound();
@@ -457,6 +402,7 @@
       const { selectionStart: s, selectionEnd: end, value } = input;
       input.value = value.slice(0, s) + b.dataset.char + value.slice(end);
       input.setSelectionRange(s + 1, s + 1);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
       input.focus();
     });
   });
@@ -464,17 +410,14 @@
   document.querySelectorAll(".tab[data-view]").forEach((t) =>
     t.addEventListener("click", () => {
       showView(t.dataset.view);
-      if (t.dataset.view === "practice") (round?.stage === "inf" ? el.infInput : round?.stage === "done" ? el.next : round?.inputs[0])?.focus();
+      if (t.dataset.view !== "practice" || !round) return;
+      const target = round.stage === "inf" ? el.infInput
+        : round.stage === "done" ? el.next
+        : round.inputs.find((i) => !settled(i));
+      target?.focus();
     }));
   $("open-settings").addEventListener("click", openSettings);
   el.settings.addEventListener("close", readSettings);
-  $("reset").addEventListener("click", () => {
-    if (!confirm("Erase all your progress? This can't be undone.")) return;
-    progress = {};
-    save(PROGRESS_KEY, progress);
-    renderStats();
-    renderList();
-  });
 
   el.filter.addEventListener("input", renderList);
   el.verbList.addEventListener("click", (e) => {
@@ -484,6 +427,7 @@
   });
 
   // ---------------------------------------------------------------- go
-  renderStats();
+  try { localStorage.removeItem("verbos.progress.v1"); } catch { /* old scoring data */ }
+  renderInfo();
   startRound();
 })();

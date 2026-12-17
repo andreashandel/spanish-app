@@ -47,7 +47,7 @@
           </div>
           <div class="inf-actions">
             <button class="link" id="inf-hint" type="button">Hint</button>
-            <button class="link" id="inf-giveup" type="button">I don't know</button>
+            <button class="link" id="inf-giveup" type="button">Show answer</button>
             <span class="hint-text" id="hint-text"></span>
           </div>
           <p class="feedback" id="inf-feedback" role="status"></p>
@@ -68,20 +68,17 @@
           </div>
           <div class="grid" id="grid"></div>
           <div class="actions">
+            <p class="forms-status" id="forms-status" role="status"></p>
             <button class="btn ghost" id="forms-reveal" type="button">Show answers</button>
-            <button class="btn primary" id="forms-check" type="button">Check answers</button>
+            <button class="btn primary" id="next" type="button">Next verb →</button>
           </div>
-        </div>
-
-        <!-- Result -->
-        <div class="result" id="result" hidden>
-          <p class="score" id="score"></p>
-          <button class="btn primary" id="next" type="button">Next verb →</button>
         </div>
       </article>
 
       <p class="keys">
-        <kbd>Enter</kbd> moves to the next empty box, then checks. After checking, <kbd>Enter</kbd> goes to the next verb.
+        Each box turns <span class="key-right">green</span> (right), <span class="key-almost">yellow</span> (only an accent is off)
+        or <span class="key-wrong">red</span> (wrong) when you leave it. <kbd>Enter</kbd> moves on to the next box;
+        once everything is green, <kbd>Enter</kbd> goes to the next verb.
       </p>
     </section>
 
@@ -89,12 +86,6 @@
     <section id="view-verbs" class="view" hidden>
       <div class="list-head">
         <input id="filter" type="search" placeholder="Filter by Spanish or English…" autocomplete="off">
-        <p class="legend">
-          <span class="dot new"></span>new
-          <span class="dot learning"></span>learning
-          <span class="dot good"></span>right last time
-          <span class="dot mastered"></span>mastered (3 in a row)
-        </p>
       </div>
       <div id="verb-list" class="verb-list"></div>
     </section>
@@ -124,19 +115,17 @@
 
       <fieldset>
         <legend>Order</legend>
-        <label><input type="radio" name="order" value="smart"> Smart: more practice on verbs you miss</label>
         <label><input type="radio" name="order" value="random"> Random</label>
         <label><input type="radio" name="order" value="rank"> In order of frequency</label>
       </fieldset>
 
       <fieldset>
         <legend>Accents</legend>
-        <label><input type="radio" name="accents" value="lenient"> Lenient: a missing accent counts as right, but is pointed out</label>
-        <label><input type="radio" name="accents" value="strict"> Strict: a missing accent counts as wrong</label>
+        <label><input type="radio" name="accents" value="lenient"> Lenient: a box that is only missing an accent turns yellow and counts as done</label>
+        <label><input type="radio" name="accents" value="strict"> Strict: a missing accent turns the box red</label>
       </fieldset>
 
       <div class="settings-actions">
-        <button class="btn danger" id="reset" type="button">Reset progress</button>
         <button class="btn primary" value="close">Done</button>
       </div>
     </form>
