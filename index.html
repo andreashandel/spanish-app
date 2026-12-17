@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verbos: 100 Spanish verbs</title>
+  <meta name="description" content="Practice the 100 most common Spanish verbs in the present, preterite and future.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>ñ</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">ñ</span>
+      <div>
+        <h1>Verbos</h1>
+        <p class="tagline">100 common Spanish verbs · present, preterite, future</p>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Sections">
+      <button class="tab active" data-view="practice" type="button">Practice</button>
+      <button class="tab" data-view="verbs" type="button">All verbs</button>
+      <button class="tab" id="open-settings" type="button" aria-haspopup="dialog">Settings</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ================= PRACTICE ================= -->
+    <section id="view-practice" class="view">
+      <div class="stats" id="stats"></div>
+
+      <article class="card" id="card">
+        <div class="prompt-row">
+          <div>
+            <p class="eyebrow">Translate into Spanish</p>
+            <h2 class="english" id="english"></h2>
+          </div>
+          <span class="rank" id="rank" title="Frequency rank"></span>
+        </div>
+
+        <!-- Step 1: infinitive -->
+        <div class="step" id="step-inf">
+          <label class="field-label" for="inf-input">Infinitive</label>
+          <div class="inf-row">
+            <input id="inf-input" class="answer inf" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="e.g. hablar">
+            <button class="btn primary" id="inf-check" type="button">Check</button>
+          </div>
+          <div class="inf-actions">
+            <button class="link" id="inf-hint" type="button">Hint</button>
+            <button class="link" id="inf-giveup" type="button">I don't know</button>
+            <span class="hint-text" id="hint-text"></span>
+          </div>
+          <p class="feedback" id="inf-feedback" role="status"></p>
+        </div>
+
+        <!-- Step 2: conjugations -->
+        <div class="step" id="step-forms" hidden>
+          <div class="accent-bar" aria-label="Insert accented letters">
+            <span class="accent-label">Insert:</span>
+            <button type="button" class="accent" data-char="á">á</button>
+            <button type="button" class="accent" data-char="é">é</button>
+            <button type="button" class="accent" data-char="í">í</button>
+            <button type="button" class="accent" data-char="ó">ó</button>
+            <button type="button" class="accent" data-char="ú">ú</button>
+            <button type="button" class="accent" data-char="ñ">ñ</button>
+            <button type="button" class="accent" data-char="ü">ü</button>
+            <span class="accent-tip">or type <kbd>a'</kbd> → á, <kbd>n~</kbd> → ñ</span>
+          </div>
+          <div class="grid" id="grid"></div>
+          <div class="actions">
+            <button class="btn ghost" id="forms-reveal" type="button">Show answers</button>
+            <button class="btn primary" id="forms-check" type="button">Check answers</button>
+          </div>
+        </div>
+
+        <!-- Result -->
+        <div class="result" id="result" hidden>
+          <p class="score" id="score"></p>
+          <button class="btn primary" id="next" type="button">Next verb →</button>
+        </div>
+      </article>
+
+      <p class="keys">
+        <kbd>Enter</kbd> moves to the next empty box, then checks. After checking, <kbd>Enter</kbd> goes to the next verb.
+      </p>
+    </section>
+
+    <!-- ================= VERB LIST ================= -->
+    <section id="view-verbs" class="view" hidden>
+      <div class="list-head">
+        <input id="filter" type="search" placeholder="Filter by Spanish or English…" autocomplete="off">
+        <p class="legend">
+          <span class="dot new"></span>new
+          <span class="dot learning"></span>learning
+          <span class="dot good"></span>right last time
+          <span class="dot mastered"></span>mastered (3 in a row)
+        </p>
+      </div>
+      <div id="verb-list" class="verb-list"></div>
+    </section>
+  </main>
+
+  <!-- ================= SETTINGS ================= -->
+  <dialog id="settings">
+    <form method="dialog" class="settings-form">
+      <h2>Settings</h2>
+
+      <fieldset>
+        <legend>Tenses to practice</legend>
+        <label><input type="checkbox" name="tense" value="present"> Present (presente)</label>
+        <label><input type="checkbox" name="tense" value="preterite"> Preterite (pretérito)</label>
+        <label><input type="checkbox" name="tense" value="future"> Future (futuro)</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Which verbs</legend>
+        <select name="range">
+          <option value="10">Top 10</option>
+          <option value="25">Top 25</option>
+          <option value="50">Top 50</option>
+          <option value="100">All 100</option>
+        </select>
+      </fieldset>
+
+      <fieldset>
+        <legend>Order</legend>
+        <label><input type="radio" name="order" value="smart"> Smart: more practice on verbs you miss</label>
+        <label><input type="radio" name="order" value="random"> Random</label>
+        <label><input type="radio" name="order" value="rank"> In order of frequency</label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Accents</legend>
+        <label><input type="radio" name="accents" value="lenient"> Lenient: a missing accent counts as right, but is pointed out</label>
+        <label><input type="radio" name="accents" value="strict"> Strict: a missing accent counts as wrong</label>
+      </fieldset>
+
+      <div class="settings-actions">
+        <button class="btn danger" id="reset" type="button">Reset progress</button>
+        <button class="btn primary" value="close">Done</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="js/verbs.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
