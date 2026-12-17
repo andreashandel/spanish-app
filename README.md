@@ -13,8 +13,11 @@ No build step, no dependencies: just HTML, CSS and JavaScript, so it runs on Git
   If you type a verb that also fits the meaning (say *comenzar* when the answer is
   *empezar*), the app tells you so and lets you try again instead of marking it wrong.
 - **Instant feedback:** each box turns green (right), yellow (only an accent is off) or
-  red (wrong) as soon as you leave it. Red boxes can be corrected; the right answers are
-  only shown when you click *Show answer(s)*. No scores or points.
+  red (wrong) as soon as you leave it. Red boxes can be corrected; the right answer is
+  only shown when you ask: *show* under a single box, or *Show answers* for all of them.
+  No scores or points.
+- **English for every form:** each box has its English translation underneath
+  (*I speak*, *you spoke*, *they will speak*), and so does the *All verbs* table.
 - **Accents made easy:** click the á é í ó ú ñ ü buttons, or type `a'` → á, `n~` → ñ, `u:` → ü.
   In *Settings* you can make a missing accent count as wrong (strict) or as yellow (lenient, the default).
 - **Settings:** choose which tenses to practice, how many verbs (top 10 / 25 / 50 / 100),

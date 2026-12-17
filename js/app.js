@@ -155,13 +155,18 @@
         const id = `f-${t}-${i}`;
         row.innerHTML =
           `<label class="person" for="${id}">${person}</label>` +
-          `<input id="${id}" class="answer" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+          `<input id="${id}" class="answer" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">` +
+          `<div class="row-meta"><span class="en-form">${escapeHtml(verb.english[t][i])}</span>` +
+          `<button type="button" class="peek" tabindex="-1">show</button></div>`;
         const input = row.querySelector("input");
         input.dataset.expected = verb[t][i];
         input.addEventListener("blur", () => gradeBox(input));
         input.addEventListener("input", () => {
           input.classList.remove("right", "almost", "wrong");
         });
+        const peek = row.querySelector(".peek");
+        peek.title = "Show the answer for this box";
+        peek.addEventListener("click", () => revealOne(input));
         round.inputs.push(input);
         box.appendChild(row);
       });
@@ -237,31 +242,54 @@
     const result = grade(input.value, input.dataset.expected);
     input.classList.add(result);
     if (isDone(result)) input.value = clean(input.value); // drop a typed pronoun, tidy case
-    if (result === "right") input.readOnly = true; // locked in; yellow stays editable
+    if (result === "right") lock(input); // locked in; yellow stays editable
     checkComplete();
   }
 
-  const settled = (i) => i.classList.contains("right") || i.classList.contains("almost");
+  const settled = (i) =>
+    i.classList.contains("right") || i.classList.contains("almost") || i.dataset.revealed === "1";
+
+  function lock(input) {
+    input.readOnly = true;
+    input.closest(".row").querySelector(".peek").hidden = true;
+  }
+
+  function showCorrection(input) {
+    if (input.value.trim() && !settled(input)) {
+      input.classList.remove("right", "almost", "wrong");
+      input.classList.add(grade(input.value, input.dataset.expected));
+    }
+    input.dataset.revealed = "1";
+    lock(input);
+    const note = document.createElement("div");
+    note.className = "correction";
+    note.textContent = "→ " + input.dataset.expected;
+    input.closest(".row").appendChild(note);
+  }
 
   function checkComplete() {
     if (round.inputs.every(settled)) {
       round.stage = "done";
       el.formsReveal.hidden = true;
-      setStatus("¡Perfecto! All done.", "right");
+      const peeked = round.inputs.some((i) => i.dataset.revealed === "1");
+      setStatus(peeked ? "All done." : "¡Perfecto! All done.", "right");
       el.next.focus();
     }
+  }
+
+  // "show" link next to one box
+  function revealOne(input) {
+    if (round.stage !== "forms" || input.readOnly) return;
+    showCorrection(input);
+    checkComplete();
+    if (round.stage === "forms") focusNextOpen(input);
   }
 
   function revealAnswers() {
     if (round.stage !== "forms") return;
     round.stage = "done";
     for (const input of round.inputs) {
-      if (input.readOnly) continue; // already right
-      input.readOnly = true;
-      const note = document.createElement("div");
-      note.className = "correction";
-      note.textContent = "→ " + input.dataset.expected;
-      input.closest(".row").appendChild(note);
+      if (!input.readOnly) showCorrection(input); // skip boxes already right or shown
     }
     el.formsReveal.hidden = true;
     setStatus("", "");
@@ -271,7 +299,10 @@
   // Enter: grade this box, then go to the next box that still needs work
   function advanceFrom(input) {
     gradeBox(input);
-    if (round.stage !== "forms") return;
+    if (round.stage === "forms") focusNextOpen(input);
+  }
+
+  function focusNextOpen(input) {
     const inputs = round.inputs;
     const start = inputs.indexOf(input);
     const open = (i) => !settled(i);
@@ -303,8 +334,9 @@
       return;
     }
     el.verbList.innerHTML = items.map((v) => {
+      const cell = (t, i) => `<td>${v[t][i]}<small>${escapeHtml(v.english[t][i])}</small></td>`;
       const rows = PERSONS.map((person, i) =>
-        `<tr><td>${person}</td><td>${v.present[i]}</td><td>${v.preterite[i]}</td><td>${v.future[i]}</td></tr>`).join("");
+        `<tr><td>${person}</td>${cell("present", i)}${cell("preterite", i)}${cell("future", i)}</tr>`).join("");
       return `<details class="verb-item">
         <summary>
           <span class="num">${v.rank}</span>

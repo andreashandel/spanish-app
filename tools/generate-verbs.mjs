@@ -236,12 +236,87 @@ function conjugate(inf, opts) {
   return { present, preterite, future };
 }
 
+// English translation of each form, written as "base/3rd-person/past rest".
+//   "speak/speaks/spoke"          -> I speak, he/she speaks, I spoke, I will speak
+//   "look/looks/looked for"       -> trailing words are added to every form
+//   "be born"                     -> "be" conjugates as am/is/are, was/were
+//   "can/can/could|be_able_to"    -> after "|": the base used in the future
+// Use "_" for a space inside one of the forms.
+const ENGLISH = {
+  ser: "be", estar: "be", haber: "have/has/had (done)", tener: "have/has/had",
+  hacer: "do/does/did", poder: "can/can/could|be_able_to", decir: "say/says/said",
+  ir: "go/goes/went", ver: "see/sees/saw", dar: "give/gives/gave",
+  saber: "know/knows/knew", querer: "want/wants/wanted", llegar: "arrive/arrives/arrived",
+  pasar: "pass/passes/passed", deber: "must/must/had_to|have_to", poner: "put/puts/put",
+  parecer: "seem/seems/seemed", quedar: "remain/remains/remained", creer: "believe/believes/believed",
+  hablar: "speak/speaks/spoke", llevar: "carry/carries/carried", dejar: "leave/leaves/left",
+  seguir: "follow/follows/followed", encontrar: "find/finds/found", llamar: "call/calls/called",
+  venir: "come/comes/came", pensar: "think/thinks/thought", salir: "go/goes/went out",
+  volver: "return/returns/returned", tomar: "take/takes/took", conocer: "know/knows/knew",
+  vivir: "live/lives/lived", sentir: "feel/feels/felt", tratar: "treat/treats/treated",
+  mirar: "look/looks/looked at", contar: "count/counts/counted", empezar: "start/starts/started",
+  esperar: "wait/waits/waited", buscar: "look/looks/looked for", existir: "exist/exists/existed",
+  entrar: "enter/enters/entered", trabajar: "work/works/worked", escribir: "write/writes/wrote",
+  perder: "lose/loses/lost", producir: "produce/produces/produced", usar: "use/uses/used",
+  entender: "understand/understands/understood", pedir: "ask/asks/asked for",
+  recibir: "receive/receives/received", recordar: "remember/remembers/remembered",
+  terminar: "finish/finishes/finished", permitir: "allow/allows/allowed",
+  aparecer: "appear/appears/appeared", conseguir: "get/gets/got", comenzar: "begin/begins/began",
+  servir: "serve/serves/served", sacar: "take/takes/took out", necesitar: "need/needs/needed",
+  mantener: "keep/keeps/kept", conducir: "drive/drives/drove", leer: "read/reads/read",
+  caer: "fall/falls/fell", cambiar: "change/changes/changed", presentar: "present/presents/presented",
+  crear: "create/creates/created", abrir: "open/opens/opened", considerar: "consider/considers/considered",
+  "oír": "hear/hears/heard", acabar: "finish/finishes/finished", convertir: "convert/converts/converted",
+  ganar: "win/wins/won", comer: "eat/eats/ate", traer: "bring/brings/brought",
+  beber: "drink/drinks/drank", morir: "die/dies/died", aceptar: "accept/accepts/accepted",
+  dormir: "sleep/sleeps/slept", suponer: "suppose/supposes/supposed",
+  comprender: "understand/understands/understood", lograr: "achieve/achieves/achieved",
+  explicar: "explain/explains/explained", preguntar: "ask/asks/asked", tocar: "touch/touches/touched",
+  reconocer: "recognize/recognizes/recognized", estudiar: "study/studies/studied",
+  alcanzar: "reach/reaches/reached", nacer: "be born", dirigir: "direct/directs/directed",
+  correr: "run/runs/ran", comprar: "buy/buys/bought", pagar: "pay/pays/paid",
+  ayudar: "help/helps/helped", gustar: "please/pleases/pleased", jugar: "play/plays/played",
+  escuchar: "listen/listens/listened", cumplir: "fulfill/fulfills/fulfilled",
+  ofrecer: "offer/offers/offered", descubrir: "discover/discovers/discovered",
+  levantar: "lift/lifts/lifted", intentar: "try/tries/tried",
+};
+const EN_PERSONS = ["I", "you", "he/she", "we", "they"];
+
+function english(inf) {
+  const spec = ENGLISH[inf];
+  if (!spec) throw new Error(`no English for ${inf}`);
+  const [main, futBase] = spec.split("|");
+  const [forms, ...restWords] = main.split(" ");
+  const rest = restWords.length ? " " + restWords.join(" ") : "";
+  const sp = (s) => s.replace(/_/g, " ");
+  let pres, past, base;
+  if (forms === "be") {
+    base = "be";
+    pres = ["am", "are", "is", "are", "are"];
+    past = ["was", "were", "was", "were", "were"];
+  } else {
+    const [b, third, p] = forms.split("/").map(sp);
+    if (!p) throw new Error(`bad English spec for ${inf}: ${spec}`);
+    base = b;
+    pres = [b, b, third, b, b];
+    past = [p, p, p, p, p];
+  }
+  const fut = "will " + (futBase ? sp(futBase) : base);
+  const make = (verbs) => EN_PERSONS.map((who, i) => `${who} ${verbs[i]}${rest}`);
+  return {
+    present: make(pres),
+    preterite: make(past),
+    future: make(EN_PERSONS.map(() => fut)),
+  };
+}
+
 const verbs = LIST.map(([inf, en, also, opts], i) => ({
   rank: i + 1,
   inf,
   en,
   also,
   ...conjugate(inf, opts),
+  english: english(inf),
 }));
 
 if (verbs.length !== 100) throw new Error(`expected 100 verbs, got ${verbs.length}`);
@@ -265,6 +340,9 @@ if (process.argv.includes("--print")) {
     console.log("   pres: " + v.present.join(", "));
     console.log("   pret: " + v.preterite.join(", "));
     console.log("   fut:  " + v.future.join(", "));
+    for (const t of ["present", "preterite", "future"]) {
+      console.log("   en:   " + v.english[t].join(", "));
+    }
   }
 }
 console.log(`Wrote ${verbs.length} verbs to ${out}`);
