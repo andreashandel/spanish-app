@@ -242,29 +242,30 @@
     const result = grade(input.value, input.dataset.expected);
     input.classList.add(result);
     if (isDone(result)) input.value = clean(input.value); // drop a typed pronoun, tidy case
-    if (result === "right") lock(input); // locked in; yellow stays editable
+    if (result === "right") {
+      // locked in; yellow and red stay editable
+      input.readOnly = true;
+      input.closest(".row").querySelector(".peek").hidden = true;
+      input.closest(".row").querySelector(".correction")?.remove();
+    }
     checkComplete();
   }
 
-  const settled = (i) =>
-    i.classList.contains("right") || i.classList.contains("almost") || i.dataset.revealed === "1";
-
-  function lock(input) {
-    input.readOnly = true;
-    input.closest(".row").querySelector(".peek").hidden = true;
-  }
+  // A box is finished once it's green (or yellow, in lenient mode). A box whose
+  // answer was shown stays editable, so it can be retyped until it's right.
+  const settled = (i) => i.classList.contains("right") || i.classList.contains("almost");
 
   function showCorrection(input) {
-    if (input.value.trim() && !settled(input)) {
-      input.classList.remove("right", "almost", "wrong");
-      input.classList.add(grade(input.value, input.dataset.expected));
-    }
+    if (input.dataset.revealed === "1" || settled(input)) return;
+    input.classList.remove("right", "almost", "wrong");
+    if (input.value.trim()) input.classList.add(grade(input.value, input.dataset.expected));
     input.dataset.revealed = "1";
-    lock(input);
+    const row = input.closest(".row");
+    row.querySelector(".peek").hidden = true;
     const note = document.createElement("div");
     note.className = "correction";
     note.textContent = "→ " + input.dataset.expected;
-    input.closest(".row").appendChild(note);
+    row.appendChild(note);
   }
 
   function checkComplete() {
@@ -281,19 +282,17 @@
   function revealOne(input) {
     if (round.stage !== "forms" || input.readOnly) return;
     showCorrection(input);
-    checkComplete();
-    if (round.stage === "forms") focusNextOpen(input);
+    input.focus(); // ready to retype it
+    input.select();
   }
 
   function revealAnswers() {
     if (round.stage !== "forms") return;
-    round.stage = "done";
-    for (const input of round.inputs) {
-      if (!input.readOnly) showCorrection(input); // skip boxes already right or shown
-    }
+    round.inputs.forEach(showCorrection); // skips boxes already right or shown
     el.formsReveal.hidden = true;
-    setStatus("", "");
-    el.next.focus();
+    setStatus("Retype any box to practice it, or go to the next verb.", "");
+    const first = round.inputs.find((i) => !settled(i));
+    if (first) { first.focus(); first.select(); }
   }
 
   // Enter: grade this box, then go to the next box that still needs work

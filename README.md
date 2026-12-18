@@ -15,6 +15,7 @@ No build step, no dependencies: just HTML, CSS and JavaScript, so it runs on Git
 - **Instant feedback:** each box turns green (right), yellow (only an accent is off) or
   red (wrong) as soon as you leave it. Red boxes can be corrected; the right answer is
   only shown when you ask: *show* under a single box, or *Show answers* for all of them.
+  After that the box stays editable, so you can retype it until it turns green.
   No scores or points.
 - **English for every form:** each box has its English translation underneath
   (*I speak*, *you spoke*, *they will speak*), and so does the *All verbs* table.
