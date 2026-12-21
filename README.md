@@ -21,8 +21,11 @@ No build step, no dependencies: just HTML, CSS and JavaScript, so it runs on Git
   (*I speak*, *you spoke*, *they will speak*), and so does the *All verbs* table.
 - **Accents made easy:** click the á é í ó ú ñ ü buttons, or type `a'` → á, `n~` → ñ, `u:` → ü.
   In *Settings* you can make a missing accent count as wrong (strict) or as yellow (lenient, the default).
-- **Settings:** choose which tenses to practice, how many verbs (top 10 / 25 / 50 / 100),
-  and the order (random or by frequency). Settings are saved in your browser.
+- **Types of verbs:** practice everything, only regular verbs, or any mix of stem-changing,
+  spelling-change, irregular *yo*, irregular preterite, irregular future and one-of-a-kind
+  verbs (*ser, estar, ir, haber*). A verb can have several types; *All verbs* shows them.
+- **Settings:** choose which tenses to practice, the types of verbs, how many of those
+  (the 10 / 25 / 50 most common, or all), and the order (random or by frequency). Settings are saved in your browser.
 - **All verbs** tab: browse all 100 verbs with their full conjugation tables.
 - Keyboard flow: <kbd>Enter</kbd> grades the box and jumps to the next one that still needs
   an answer; once all boxes are done, <kbd>Enter</kbd> moves on to the next verb. Works on phones too.
@@ -49,6 +52,7 @@ To add or change verbs, edit the list in `tools/generate-verbs.mjs` and run
 ```
 node tools/generate-verbs.mjs          # writes js/verbs.js
 node tools/generate-verbs.mjs --print  # also prints every conjugation for checking
+node tools/generate-verbs.mjs --types  # also lists the verbs of each type
 ```
 
 ## Run it locally

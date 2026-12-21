@@ -310,14 +310,48 @@ function english(inf) {
   };
 }
 
-const verbs = LIST.map(([inf, en, also, opts], i) => ({
-  rank: i + 1,
-  inf,
-  en,
-  also,
-  ...conjugate(inf, opts),
-  english: english(inf),
-}));
+// Verb types, used by the "Types of verbs" setting. A verb can have several
+// (tener: stem change, irregular yo, preterite and future).
+//   regular   every form follows the plain -ar / -er / -ir endings
+//   spelling  only the spelling shifts to keep the sound (busqué, leyó, sigo)
+//   stem      the stem vowel changes (pienso, vuelvo, pido)
+//   yo        irregular yo form in the present (hago, conozco)
+//   preterite irregular preterite (tuve, fui)
+//   future    irregular future stem (tendré)
+//   unique    the present follows no pattern (ser, estar, ir, haber)
+const UNIQUE = ["ser", "estar", "ir", "haber"];
+const STEM_IN_OVERRIDE = ["venir", "decir"]; // stem change written out in "present"
+
+function verbTypes(inf, opts, forms) {
+  const type = inf.slice(-2).replace("í", "i");
+  const stem = inf.slice(0, -2);
+  const types = [];
+  const spelling = type === "ar"
+    ? /[cgz]$/.test(stem)
+    : (/[aeo]$/.test(stem) && !opts.pret && !opts.preterite) || /gu?$/.test(stem);
+  if (spelling) types.push("spelling");
+  if (opts.stem || STEM_IN_OVERRIDE.includes(inf)) types.push("stem");
+  if (UNIQUE.includes(inf)) types.push("unique");
+  else if (opts.yo || opts.zco || opts.present) types.push("yo");
+  if (opts.pret || opts.preterite) types.push("preterite");
+  if (opts.fut) types.push("future");
+
+  // Cross-check against the plain endings, so a verb can't be mislabelled.
+  const plain = {
+    present: { ar: "o as a amos an", er: "o es e emos en", ir: "o es e imos en" }[type],
+    preterite: type === "ar" ? "é aste ó amos aron" : "í iste ió imos ieron",
+  };
+  const isRegular =
+    ["present", "preterite"].every((t) => plain[t].split(" ").every((e, i) => forms[t][i] === stem + e)) &&
+    "é ás á emos án".split(" ").every((e, i) => forms.future[i] === inf + e);
+  if (isRegular !== (types.length === 0)) throw new Error(`${inf}: types [${types}] don't match its forms`);
+  return isRegular ? ["regular"] : types;
+}
+
+const verbs = LIST.map(([inf, en, also, opts], i) => {
+  const forms = conjugate(inf, opts);
+  return { rank: i + 1, inf, en, also, types: verbTypes(inf, opts, forms), ...forms, english: english(inf) };
+});
 
 if (verbs.length !== 100) throw new Error(`expected 100 verbs, got ${verbs.length}`);
 const dupes = verbs.map((v) => v.inf).filter((v, i, a) => a.indexOf(v) !== i);
@@ -343,6 +377,12 @@ if (process.argv.includes("--print")) {
     for (const t of ["present", "preterite", "future"]) {
       console.log("   en:   " + v.english[t].join(", "));
     }
+  }
+}
+if (process.argv.includes("--types")) {
+  for (const t of ["regular", "spelling", "stem", "yo", "preterite", "future", "unique"]) {
+    const list = verbs.filter((v) => v.types.includes(t)).map((v) => v.inf);
+    console.log(`${t} (${list.length}): ${list.join(", ")}`);
   }
 }
 console.log(`Wrote ${verbs.length} verbs to ${out}`);

@@ -258,7 +258,16 @@ legend { font-weight: 700; font-size: 14px; margin-bottom: 6px; }
 fieldset label { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; margin: 4px 0; cursor: pointer; }
 fieldset input { accent-color: var(--accent); margin-top: 4px; }
 fieldset select { padding: 7px 10px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--bg); }
-.settings-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 8px; }
+.type-boxes { padding-left: 22px; }
+.type-boxes small { display: block; color: var(--muted); font-size: 13px; }
+.setting-note { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.types { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
+.types span { font-size: 12px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 2px 9px; border-radius: 999px; }
+.settings-actions {
+  display: flex; justify-content: flex-end; gap: 10px;
+  position: sticky; bottom: 0; margin: 8px -24px -22px; padding: 12px 24px;
+  background: var(--surface); border-top: 1px solid var(--line);
+}
 
 @media (max-width: 560px) {
   .topbar { padding: 14px 14px 4px; }

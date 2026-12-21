@@ -105,13 +105,21 @@
       </fieldset>
 
       <fieldset>
-        <legend>Which verbs</legend>
-        <select name="range">
-          <option value="10">Top 10</option>
-          <option value="25">Top 25</option>
-          <option value="50">Top 50</option>
-          <option value="100">All 100</option>
+        <legend>Types of verbs</legend>
+        <label><input type="checkbox" id="all-types"> <b>All types</b></label>
+        <div class="type-boxes" id="type-boxes"></div>
+        <p class="setting-note">A verb can have more than one type: <i>tener</i> is in four of them.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>How many of those</legend>
+        <select name="range" aria-label="How many verbs">
+          <option value="10">The 10 most common</option>
+          <option value="25">The 25 most common</option>
+          <option value="50">The 50 most common</option>
+          <option value="100">All of them</option>
         </select>
+        <p class="setting-note" id="type-summary" role="status"></p>
       </fieldset>
 
       <fieldset>

@@ -8,11 +8,23 @@
     future: { label: "Future", es: "futuro" },
   };
   const PERSONS = ["yo", "tú", "él / ella / usted", "nosotros", "ellos / ellas / ustedes"];
+  // types are assigned per verb in tools/generate-verbs.mjs; a verb can have several
+  const TYPES = {
+    regular: { label: "Regular", eg: "hablar, comer, vivir" },
+    stem: { label: "Stem-changing", eg: "pensar → pienso, pedir → pido" },
+    spelling: { label: "Spelling change", eg: "buscar → busqué, leer → leyó" },
+    yo: { label: "Irregular yo form", eg: "hacer → hago, conocer → conozco" },
+    preterite: { label: "Irregular preterite", eg: "tener → tuve, decir → dije" },
+    future: { label: "Irregular future", eg: "poder → podré, salir → saldré" },
+    unique: { label: "One of a kind", eg: "ser, estar, ir, haber" },
+  };
+  const ALL_TYPES = Object.keys(TYPES);
   const SETTINGS_KEY = "verbos.settings.v1";
 
   // ---------------------------------------------------------------- settings
   const DEFAULTS = {
     tenses: ["present", "preterite", "future"],
+    types: ALL_TYPES,
     range: 25,
     order: "random",
     accents: "lenient",
@@ -22,6 +34,8 @@
     settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") };
   } catch { /* ignore */ }
   if (!["random", "rank"].includes(settings.order)) settings.order = "random";
+  settings.types = ALL_TYPES.filter((t) => [].concat(settings.types).includes(t));
+  if (!settings.types.length) settings.types = ALL_TYPES;
 
   function saveSettings() {
     try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch { /* private mode */ }
@@ -96,11 +110,16 @@
     return Object.keys(TENSES).filter((t) => settings.tenses.includes(t));
   }
 
+  // The N most common verbs that have at least one of the chosen types.
+  function pool(types = settings.types, range = settings.range) {
+    return VERBS.filter((v) => v.types.some((t) => types.includes(t))).slice(0, range);
+  }
+
   function pickVerb() {
-    const list = VERBS.slice(0, settings.range);
+    const list = pool();
     if (settings.order === "rank") {
-      const last = recent.length ? VERBS.findIndex((v) => v.inf === recent[recent.length - 1]) : -1;
-      return list[(last + 1) % list.length];
+      const last = VERBS.find((v) => v.inf === recent[recent.length - 1]);
+      return list.find((v) => v.rank > (last ? last.rank : 0)) || list[0];
     }
     const avoid = new Set(recent.slice(-Math.min(5, list.length - 1)));
     const candidates = list.filter((v) => !avoid.has(v.inf));
@@ -163,6 +182,7 @@
         input.addEventListener("blur", () => gradeBox(input));
         input.addEventListener("input", () => {
           input.classList.remove("right", "almost", "wrong");
+          reopen(); // editing a yellow box after finishing: grade it again
         });
         const peek = row.querySelector(".peek");
         peek.title = "Show the answer for this box";
@@ -256,7 +276,7 @@
   const settled = (i) => i.classList.contains("right") || i.classList.contains("almost");
 
   function showCorrection(input) {
-    if (input.dataset.revealed === "1" || settled(input)) return;
+    if (input.dataset.revealed === "1" || input.classList.contains("right")) return;
     input.classList.remove("right", "almost", "wrong");
     if (input.value.trim()) input.classList.add(grade(input.value, input.dataset.expected));
     input.dataset.revealed = "1";
@@ -278,9 +298,15 @@
     }
   }
 
+  function reopen() {
+    if (round.stage !== "done") return;
+    round.stage = "forms";
+    setStatus("", "");
+  }
+
   // "show" link next to one box
   function revealOne(input) {
-    if (round.stage !== "forms" || input.readOnly) return;
+    if (round.stage === "inf" || input.readOnly) return;
     showCorrection(input);
     input.focus(); // ready to retype it
     input.select();
@@ -318,8 +344,12 @@
   // ---------------------------------------------------------------- info line
   function renderInfo() {
     const tenseNames = activeTenses().map((t) => TENSES[t].label.toLowerCase()).join(", ");
+    const n = pool().length;
+    const typeNames = settings.types.length === ALL_TYPES.length ? "all"
+      : settings.types.map((t) => TYPES[t].label.toLowerCase()).join(", ");
     el.info.innerHTML =
-      `<span>${settings.range === 100 ? "All 100" : "Top " + settings.range} verbs</span>` +
+      `<span>${n === VERBS.length ? "All " + n : n} verbs</span>` +
+      `<span>Types: ${typeNames}</span>` +
       `<span>Tenses: ${tenseNames}</span>`;
   }
 
@@ -347,6 +377,7 @@
             <thead><tr><th></th><th>Present</th><th>Preterite</th><th>Future</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
+          <p class="types">${v.types.map((t) => `<span>${TYPES[t].label}</span>`).join("")}</p>
           <button class="btn ghost" type="button" data-practice="${v.inf}">Practice this verb</button>
         </div>
       </details>`;
@@ -364,18 +395,49 @@
   function openSettings() {
     const f = el.settings.querySelector("form");
     f.querySelectorAll("[name=tense]").forEach((c) => { c.checked = settings.tenses.includes(c.value); });
+    f.querySelectorAll("[name=type]").forEach((c) => { c.checked = settings.types.includes(c.value); });
     f.range.value = String(settings.range);
+    updateTypeSummary();
     f.querySelector(`[name=order][value=${settings.order}]`).checked = true;
     f.querySelector(`[name=accents][value=${settings.accents}]`).checked = true;
     el.settings.showModal();
+  }
+
+  const typeBoxes = () => [...el.settings.querySelectorAll("[name=type]")];
+
+  function chosenTypes() {
+    const types = typeBoxes().filter((c) => c.checked).map((c) => c.value);
+    return types.length ? types : ALL_TYPES;
+  }
+
+  // keeps "All types" and the "N verbs" line in step with the ticked boxes
+  function updateTypeSummary() {
+    const ticked = typeBoxes().filter((c) => c.checked).length;
+    const all = $("all-types");
+    all.checked = ticked === ALL_TYPES.length;
+    all.indeterminate = ticked > 0 && ticked < ALL_TYPES.length;
+    const n = pool(chosenTypes(), Number(el.settings.querySelector("[name=range]").value)).length;
+    $("type-summary").textContent = ticked
+      ? `You'll practice ${n} verbs.`
+      : `No type is ticked, so all types are used (${n} verbs).`;
+  }
+
+  function buildTypeBoxes() {
+    $("type-boxes").innerHTML = ALL_TYPES.map((t) => {
+      const n = VERBS.filter((v) => v.types.includes(t)).length;
+      return `<label><input type="checkbox" name="type" value="${t}">` +
+        `<span>${TYPES[t].label} (${n})<small>${TYPES[t].eg}</small></span></label>`;
+    }).join("");
   }
 
   function readSettings() {
     const f = el.settings.querySelector("form");
     const tenses = [...f.querySelectorAll("[name=tense]:checked")].map((c) => c.value);
     const changedTenses = tenses.join() !== settings.tenses.join();
-    const changedRange = Number(f.range.value) !== settings.range;
+    const types = chosenTypes();
+    const changedPool = Number(f.range.value) !== settings.range || types.join() !== settings.types.join();
     settings = {
+      types,
       tenses: tenses.length ? tenses : ["present"],
       range: Number(f.range.value),
       order: f.querySelector("[name=order]:checked").value,
@@ -383,10 +445,11 @@
     };
     saveSettings();
     renderInfo();
-    // a round still in progress restarts with the new tenses / range
-    if ((changedTenses || changedRange) && round && round.stage !== "done") {
+    // a round still in progress restarts if its tenses changed or its verb is no longer included
+    const dropped = changedPool && !pool().includes(round.verb);
+    if ((changedTenses || dropped) && round.stage !== "done") {
       recent.pop();
-      startRound(changedRange && round.verb.rank > settings.range ? null : round.verb);
+      startRound(dropped ? null : round.verb);
     }
   }
 
@@ -395,7 +458,19 @@
   el.infHint.addEventListener("click", hint);
   el.infGiveup.addEventListener("click", showInfinitive);
   el.formsReveal.addEventListener("click", revealAnswers);
-  el.next.addEventListener("click", () => startRound());
+
+  // Clicking "Next verb" straight from a box you just typed in: the first click
+  // only grades it, so you get to see its colour; the second one moves on.
+  let gradeOnly = false;
+  el.next.addEventListener("pointerdown", () => {
+    const a = document.activeElement;
+    gradeOnly = round.stage === "forms" && round.inputs.includes(a) &&
+      a.value.trim() !== "" && !/\b(right|almost|wrong)\b/.test(a.className);
+  });
+  el.next.addEventListener("click", () => {
+    if (gradeOnly) { gradeOnly = false; return; }
+    startRound();
+  });
 
   document.addEventListener("input", (e) => {
     if (e.target.classList?.contains("answer")) applyShortcuts(e.target);
@@ -416,7 +491,7 @@
       advanceFrom(t);
     } else if (round.stage === "done" && (t === document.body || t === el.next || t.classList?.contains("answer"))) {
       e.preventDefault();
-      startRound();
+      if (!e.repeat) startRound(); // holding Enter in the last box shouldn't skip past it
     }
   });
 
@@ -448,6 +523,10 @@
       target?.focus();
     }));
   $("open-settings").addEventListener("click", openSettings);
+  $("all-types").addEventListener("change", (e) => {
+    typeBoxes().forEach((c) => { c.checked = e.target.checked; });
+  });
+  el.settings.addEventListener("change", updateTypeSummary);
   el.settings.addEventListener("close", readSettings);
 
   el.filter.addEventListener("input", renderList);
@@ -459,6 +538,7 @@
 
   // ---------------------------------------------------------------- go
   try { localStorage.removeItem("verbos.progress.v1"); } catch { /* old scoring data */ }
+  buildTypeBoxes();
   renderInfo();
   startRound();
 })();
