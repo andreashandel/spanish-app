@@ -20,6 +20,7 @@
     <nav class="tabs" aria-label="Sections">
       <button class="tab active" data-view="practice" type="button">Practice</button>
       <button class="tab" data-view="verbs" type="button">All verbs</button>
+      <button class="tab" data-view="rules" type="button">Rules</button>
       <button class="tab" id="open-settings" type="button" aria-haspopup="dialog">Settings</button>
     </nav>
   </header>
@@ -90,6 +91,9 @@
       </div>
       <div id="verb-list" class="verb-list"></div>
     </section>
+
+    <!-- ================= RULES (text in js/rules.js) ================= -->
+    <section id="view-rules" class="view" hidden></section>
   </main>
 
   <!-- ================= SETTINGS ================= -->
@@ -141,6 +145,7 @@
   </dialog>
 
   <script src="js/verbs.js"></script>
+  <script src="js/rules.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

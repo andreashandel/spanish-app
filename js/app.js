@@ -2,6 +2,7 @@
   "use strict";
 
   const VERBS = window.VERBS;
+  const RULES = window.RULES;
   const TENSES = {
     present: { label: "Present", es: "presente" },
     preterite: { label: "Preterite", es: "pretérito" },
@@ -354,6 +355,9 @@
   }
 
   // ---------------------------------------------------------------- verb list
+  const typeChips = (v) =>
+    v.types.map((t) => `<span class="type type-${t}">${TYPES[t].label}</span>`).join("");
+
   function renderList() {
     const q = stripAccents(el.filter.value.trim().toLowerCase());
     const items = VERBS.filter((v) =>
@@ -366,27 +370,79 @@
       const cell = (t, i) => `<td>${v[t][i]}<small>${escapeHtml(v.english[t][i])}</small></td>`;
       const rows = PERSONS.map((person, i) =>
         `<tr><td>${person}</td>${cell("present", i)}${cell("preterite", i)}${cell("future", i)}</tr>`).join("");
-      return `<details class="verb-item">
+      const rules = v.types.map((t) =>
+        `<button class="link" type="button" data-rule="${t}">${TYPES[t].label}</button>`).join("");
+      return `<details class="verb-item" data-inf="${v.inf}">
         <summary>
           <span class="num">${v.rank}</span>
           <span class="sp">${v.inf}</span>
           <span class="en">${escapeHtml(v.en)}</span>
+          <span class="types">${typeChips(v)}</span>
         </summary>
         <div class="verb-detail">
           <table class="conj-table">
             <thead><tr><th></th><th>Present</th><th>Preterite</th><th>Future</th></tr></thead>
             <tbody>${rows}</tbody>
           </table>
-          <p class="types">${v.types.map((t) => `<span>${TYPES[t].label}</span>`).join("")}</p>
+          <p class="rule-links"><span>See the rules:</span>${rules}</p>
           <button class="btn ghost" type="button" data-practice="${v.inf}">Practice this verb</button>
         </div>
       </details>`;
     }).join("");
   }
 
+  // opens one verb in "All verbs"
+  function showVerb(inf) {
+    el.filter.value = "";
+    showView("verbs");
+    const item = [...el.verbList.children].find((d) => d.dataset.inf === inf);
+    item.open = true;
+    item.scrollIntoView({ block: "center" });
+    item.querySelector("summary").focus({ preventScroll: true });
+  }
+
+  // ---------------------------------------------------------------- rules
+  // the markup is explained at the top of js/rules.js
+  function ruleHtml(text) {
+    return text
+      .replace(/\{(.+?)\}/g, '<button class="verb-link" type="button" data-verb="$1" lang="es">$1</button>')
+      .replace(/\*(.+?)\*/g, '<i lang="es">$1</i>')
+      .replace(/\[(.+?)\]/g, "<b>$1</b>")
+      .replace(/([\s>(])-(?=[a-záéí])/g, "$1\u2011"); // keep "-ar" on one line
+  }
+
+  function buildRules() {
+    const ofType = (t) => VERBS.filter((v) => v.types.includes(t));
+    // regular verbs need no explanation each, so just list them by ending
+    const regularList = `<dl class="patterns">${["ar", "er", "ir"].map((end) =>
+      `<div><dt>-${end} verbs</dt><dd class="rule-verbs">${
+        ofType("regular").filter((v) => v.inf.endsWith(end)).map((v) => `{${v.inf}}`).join(" ")}</dd></div>`).join("")}</dl>`;
+
+    $("view-rules").innerHTML =
+      `<p class="rules-intro">How each type of verb is conjugated. A verb can belong to several types;
+        click any verb to see all its forms.</p>
+      <nav class="rules-nav" aria-label="Types of verbs">${ALL_TYPES.map((t) =>
+        `<button type="button" data-rule="${t}">${TYPES[t].label}</button>`).join("")}</nav>` +
+      ALL_TYPES.map((t) =>
+        `<article class="card rule" id="rule-${t}" tabindex="-1">
+          <h2>${TYPES[t].label} <small>${ofType(t).length} verbs</small></h2>
+          ${ruleHtml(RULES[t] + (t === "regular" ? regularList : ""))}
+        </article>`).join("");
+  }
+
+  function showRule(type) {
+    showView("rules");
+    const section = $("rule-" + type);
+    section.scrollIntoView();
+    section.focus({ preventScroll: true });
+  }
+
   // ---------------------------------------------------------------- views & settings
+  let currentView = "practice";
   function showView(name) {
-    for (const v of ["practice", "verbs"]) $("view-" + v).hidden = v !== name;
+    if (name !== currentView) window.scrollTo(0, 0);
+    currentView = name;
+    for (const v of ["practice", "verbs", "rules"]) $("view-" + v).hidden = v !== name;
     document.querySelectorAll(".tab[data-view]").forEach((t) =>
       t.classList.toggle("active", t.dataset.view === name));
     if (name === "verbs") renderList();
@@ -535,10 +591,17 @@
     if (!b) return;
     startRound(VERBS.find((v) => v.inf === b.dataset.practice));
   });
+  document.querySelector("main").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-rule], [data-verb]");
+    if (!b) return;
+    if (b.dataset.rule) showRule(b.dataset.rule);
+    else showVerb(b.dataset.verb);
+  });
 
   // ---------------------------------------------------------------- go
   try { localStorage.removeItem("verbos.progress.v1"); } catch { /* old scoring data */ }
   buildTypeBoxes();
+  buildRules();
   renderInfo();
   startRound();
 })();

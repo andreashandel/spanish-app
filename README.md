@@ -23,10 +23,12 @@ No build step, no dependencies: just HTML, CSS and JavaScript, so it runs on Git
   In *Settings* you can make a missing accent count as wrong (strict) or as yellow (lenient, the default).
 - **Types of verbs:** practice everything, only regular verbs, or any mix of stem-changing,
   spelling-change, irregular *yo*, irregular preterite, irregular future and one-of-a-kind
-  verbs (*ser, estar, ir, haber*). A verb can have several types; *All verbs* shows them.
+  verbs (*ser, estar, ir, haber*). A verb can have several types.
 - **Settings:** choose which tenses to practice, the types of verbs, how many of those
   (the 10 / 25 / 50 most common, or all), and the order (random or by frequency). Settings are saved in your browser.
-- **All verbs** tab: browse all 100 verbs with their full conjugation tables.
+- **All verbs** tab: browse all 100 verbs with their types and full conjugation tables.
+- **Rules** tab: how each type of verb is conjugated, with example tables and the verbs that
+  follow each pattern. What you typed in *Practice* is kept while you look something up.
 - Keyboard flow: <kbd>Enter</kbd> grades the box and jumps to the next one that still needs
   an answer; once all boxes are done, <kbd>Enter</kbd> moves on to the next verb. Works on phones too.
 
@@ -44,6 +46,8 @@ ones (*comer, beber, dormir, comprar, usar, conducir*).
 | `css/style.css` | Styles (light and dark mode) |
 | `js/app.js` | App logic: checking answers, progress, settings |
 | `js/verbs.js` | The 100 verbs with all conjugations (generated) |
+| `js/rules.js` | Text of the *Rules* tab |
+| `tools/check-rules.mjs` | Checks the forms and verbs in `js/rules.js` against `js/verbs.js` |
 | `tools/generate-verbs.mjs` | Builds `js/verbs.js` from the verb list and conjugation rules |
 
 To add or change verbs, edit the list in `tools/generate-verbs.mjs` and run
@@ -54,6 +58,9 @@ node tools/generate-verbs.mjs          # writes js/verbs.js
 node tools/generate-verbs.mjs --print  # also prints every conjugation for checking
 node tools/generate-verbs.mjs --types  # also lists the verbs of each type
 ```
+
+An irregular verb also needs a mention in `js/rules.js`; `node tools/check-rules.mjs` tells you
+if one is missing.
 
 ## Run it locally
 
