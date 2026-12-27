@@ -137,6 +137,14 @@ main { max-width: 980px; margin: 0 auto; padding: 8px 20px 48px; }
 .answer.almost { border-color: var(--warn); background: var(--warn-soft); }
 .answer.wrong { border-color: var(--bad); background: var(--bad-soft); }
 .answer[readonly] { cursor: default; }
+/* coloured copy of a right answer, laid exactly over its box */
+.answer.marked {
+  grid-area: 1 / 2; pointer-events: none;
+  border-color: transparent; background: none;
+  white-space: pre; overflow: hidden;
+}
+.answer.under-mark { grid-area: 1 / 2; color: transparent; }
+.irr { color: var(--accent); font-weight: 750; }
 
 .inf-row { display: flex; gap: 8px; max-width: 460px; }
 .inf-row .answer { font-size: 20px; }
@@ -202,7 +210,7 @@ main { max-width: 980px; margin: 0 auto; padding: 8px 20px 48px; }
 .peek:hover { color: var(--accent); }
 .row:last-child { margin-bottom: 0; }
 .person { font-size: 14px; color: var(--muted); line-height: 1.15; }
-.correction { grid-column: 2; font-size: 14px; font-weight: 600; color: var(--accent); }
+.correction { grid-column: 2; font-size: 14px; font-weight: 600; }
 .answer.revealed { border-color: var(--line); }
 
 .actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
@@ -246,6 +254,7 @@ main { max-width: 980px; margin: 0 auto; padding: 8px 20px 48px; }
 .type-regular { color: var(--good); background: var(--good-soft); }
 .rule-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 12px 0 0; font-size: 14px; }
 .rule-links span { color: var(--muted); }
+.legend { margin: 0; color: var(--muted); font-size: 14px; }
 .empty { padding: 24px; text-align: center; color: var(--muted); }
 
 /* ---------- rules ---------- */
@@ -266,7 +275,7 @@ main { max-width: 980px; margin: 0 auto; padding: 8px 20px 48px; }
 .rule ul { margin: 0; padding-left: 20px; max-width: 75ch; font-size: 15px; }
 .rule li + li { margin-top: 5px; }
 .rule i { font-style: normal; font-weight: 550; }
-.rule i b, .rule td b { color: var(--accent); font-weight: 750; }
+.rule i b { color: var(--good); font-weight: 750; }
 .rule-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 20px 28px; margin-bottom: 18px; }
 .rule-table { overflow-x: auto; }
 .rule > .rule-table { max-width: 620px; margin-bottom: 18px; }

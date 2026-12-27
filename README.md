@@ -19,6 +19,9 @@ No build step, no dependencies: just HTML, CSS and JavaScript, so it runs on Git
   No scores or points.
 - **English for every form:** each box has its English translation underneath
   (*I speak*, *you spoke*, *they will speak*), and so does the *All verbs* table.
+- **Irregular letters in colour:** the part of a form that differs from the regular
+  conjugation is orange (t**uv**iste, ten**g**o), in *All verbs*, in *Rules*, and in *Practice*
+  once a box is right.
 - **Accents made easy:** click the á é í ó ú ñ ü buttons, or type `a'` → á, `n~` → ñ, `u:` → ü.
   In *Settings* you can make a missing accent count as wrong (strict) or as yellow (lenient, the default).
 - **Types of verbs:** practice everything, only regular verbs, or any mix of stem-changing,
@@ -46,6 +49,7 @@ ones (*comer, beber, dormir, comprar, usar, conducir*).
 | `css/style.css` | Styles (light and dark mode) |
 | `js/app.js` | App logic: checking answers, progress, settings |
 | `js/verbs.js` | The 100 verbs with all conjugations (generated) |
+| `js/irregular.js` | Finds the irregular letters of a form by comparing it with the regular one |
 | `js/rules.js` | Text of the *Rules* tab |
 | `tools/check-rules.mjs` | Checks the forms and verbs in `js/rules.js` against `js/verbs.js` |
 | `tools/generate-verbs.mjs` | Builds `js/verbs.js` from the verb list and conjugation rules |

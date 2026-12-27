@@ -2,8 +2,8 @@
 //
 // Small markup, turned into HTML by js/app.js:
 //   {tener}   a verb from the list, clickable (opens it in "All verbs")
-//   *tengo*   a Spanish form
-//   [go]      the part to notice (bold)
+//   *tengo*   a Spanish form; its irregular letters are coloured automatically
+//   [o]       a regular ending, coloured differently (used in the "regular" section)
 //
 // tools/check-rules.mjs checks that every form here matches js/verbs.js and that
 // every verb of a type is mentioned in its section.
@@ -64,9 +64,9 @@
     stem: `
       <p>In the <b>present</b>, the last vowel of the stem changes in every form <b>except nosotros</b>. The endings stay regular.</p>
       ${forms("Present", {
-        "pensar": "p[ie]nso p[ie]nsas p[ie]nsa pensamos p[ie]nsan",
-        "volver": "v[ue]lvo v[ue]lves v[ue]lve volvemos v[ue]lven",
-        "pedir": "p[i]do p[i]des p[i]de pedimos p[i]den",
+        "pensar": "pienso piensas piensa pensamos piensan",
+        "volver": "vuelvo vuelves vuelve volvemos vuelven",
+        "pedir": "pido pides pide pedimos piden",
       })}
       ${patterns([
         ["e → ie", "*pensar* → *pienso*", "{pensar} {empezar} {comenzar} {perder} {entender} {querer} {sentir} {convertir} {tener} {mantener} {venir}"],
@@ -84,12 +84,12 @@
     spelling: `
       <p>These verbs sound the way you'd expect. A letter changes so that the spelling still matches the sound.</p>
       ${patterns([
-        ["-car: c → qu", "Preterite, yo only: *bus[qu]é*, then *buscaste*, *buscó*…", "{buscar} {sacar} {explicar} {tocar}"],
-        ["-gar: g → gu", "Preterite, yo only: *lle[gu]é*, then *llegaste*, *llegó*…", "{llegar} {pagar} {jugar}"],
-        ["-zar: z → c", "Preterite, yo only: *empe[c]é*, then *empezaste*, *empezó*…", "{empezar} {comenzar} {alcanzar}"],
-        ["vowel before the ending: i → y", "Preterite, él and ellos: *le[y]ó*, *le[y]eron*. The other forms take an accent on the í: *leí*, *le[í]ste*, *le[í]mos*.", "{leer} {creer} {caer} {oír}"],
-        ["-gir: g → j", "Present, yo only: *diri[j]o*, then *diriges*, *dirige*…", "{dirigir}"],
-        ["-guir: gu → g", "Present, yo only: *si[g]o*, then *sigues*, *sigue*…", "{seguir} {conseguir}"],
+        ["-car: c → qu", "Preterite, yo only: *busqué*, then *buscaste*, *buscó*…", "{buscar} {sacar} {explicar} {tocar}"],
+        ["-gar: g → gu", "Preterite, yo only: *llegué*, then *llegaste*, *llegó*…", "{llegar} {pagar} {jugar}"],
+        ["-zar: z → c", "Preterite, yo only: *empecé*, then *empezaste*, *empezó*…", "{empezar} {comenzar} {alcanzar}"],
+        ["vowel before the ending: i → y", "Preterite, él and ellos: *leyó*, *leyeron*. The other forms take an accent on the í: *leí*, *leíste*, *leímos*.", "{leer} {creer} {caer} {oír}"],
+        ["-gir: g → j", "Present, yo only: *dirijo*, then *diriges*, *dirige*…", "{dirigir}"],
+        ["-guir: gu → g", "Present, yo only: *sigo*, then *sigues*, *sigue*…", "{seguir} {conseguir}"],
       ])}
       <ul>
         <li>*oír* also has a y in the present (*oyes*, *oye*, *oyen*), and loses its accent in the future (*oiré*, *oirás*…).</li>
@@ -98,14 +98,14 @@
     yo: `
       <p>In the <b>present</b>, the <b>yo</b> form is irregular. The other forms use the regular endings.</p>
       ${forms("Present", {
-        "conocer": "cono[zco] conoces conoce conocemos conocen",
-        "hacer": "ha[go] haces hace hacemos hacen",
-        "salir": "sal[go] sales sale salimos salen",
+        "conocer": "conozco conoces conoce conocemos conocen",
+        "hacer": "hago haces hace hacemos hacen",
+        "salir": "salgo sales sale salimos salen",
       })}
       ${patterns([
-        ["-zco", "Verbs ending in a vowel + -cer, or in -ducir: *cono[zco]*, *condu[zco]*. *hacer* is an exception.", "{conocer} {reconocer} {parecer} {aparecer} {nacer} {ofrecer} {producir} {conducir}"],
+        ["-zco", "Verbs ending in a vowel + -cer, or in -ducir: *conozco*, *conduzco*. *hacer* is an exception.", "{conocer} {reconocer} {parecer} {aparecer} {nacer} {ofrecer} {producir} {conducir}"],
         ["-go", "*hago*, *pongo*, *supongo*, *salgo*, *tengo*, *mantengo*, *vengo*, *digo*", "{hacer} {poner} {suponer} {salir} {tener} {mantener} {venir} {decir}"],
-        ["-igo", "*ca[igo]*, *tra[igo]*, *o[igo]*", "{caer} {traer} {oír}"],
+        ["-igo", "*caigo*, *traigo*, *oigo*", "{caer} {traer} {oír}"],
         ["Short ones", "*doy*, *veo*, *sé* (with an accent)", "{dar} {ver} {saber}"],
       ])}
       <ul>
@@ -115,14 +115,14 @@
     preterite: `
       <p>Most of these have a <b>new stem</b> and share one set of endings, whether they end in -ar, -er or -ir: <b>-e, -iste, -o, -imos, -ieron</b>. None of the forms has an accent.</p>
       ${forms("Preterite", {
-        "tener": "tuv[e] tuv[iste] tuv[o] tuv[imos] tuv[ieron]",
-        "venir": "vin[e] vin[iste] vin[o] vin[imos] vin[ieron]",
-        "decir": "dij[e] dij[iste] dij[o] dij[imos] dij[eron]",
+        "tener": "tuve tuviste tuvo tuvimos tuvieron",
+        "venir": "vine viniste vino vinimos vinieron",
+        "decir": "dije dijiste dijo dijimos dijeron",
       })}
       ${patterns([
-        ["Stem with u", "*t[u]ve*, *mant[u]ve*, *est[u]ve*, *h[u]be*, *p[u]de*, *p[u]se*, *sup[u]se*, *s[u]pe*", "{tener} {mantener} {estar} {haber} {poder} {poner} {suponer} {saber}"],
-        ["Stem with i", "*h[i]ce*, *qu[i]se*, *v[i]ne*. Note the z in *hi[z]o*.", "{hacer} {querer} {venir}"],
-        ["Stem with j", "*di[j]e*, *tra[j]e*, *produ[j]e*, *condu[j]e*. The ellos ending is -eron, without the i: *di[jeron]*.", "{decir} {traer} {producir} {conducir}"],
+        ["Stem with u", "*tuve*, *mantuve*, *estuve*, *hube*, *pude*, *puse*, *supuse*, *supe*", "{tener} {mantener} {estar} {haber} {poder} {poner} {suponer} {saber}"],
+        ["Stem with i", "*hice*, *quise*, *vine*. Note the z in *hizo*.", "{hacer} {querer} {venir}"],
+        ["Stem with j", "*dije*, *traje*, *produje*, *conduje*. The ellos ending is -eron, without the i: *dijeron*.", "{decir} {traer} {producir} {conducir}"],
         ["ser and ir", "Exactly the same forms: *fui*, *fuiste*, *fue*, *fuimos*, *fueron*. The context tells you which one it is.", "{ser} {ir}"],
         ["dar and ver", "The regular -er endings without accents: *di*, *diste*, *dio*, *dimos*, *dieron*; *vi*, *viste*, *vio*, *vimos*, *vieron*.", "{dar} {ver}"],
       ])}`,
@@ -130,14 +130,14 @@
     future: `
       <p>The endings are the regular ones (<b>-é, -ás, -á, -emos, -án</b>). Only the <b>stem</b> changes, and it is the same in all forms.</p>
       ${forms("Future", {
-        "poder": "po[dr]é po[dr]ás po[dr]á po[dr]emos po[dr]án",
-        "tener": "ten[dr]é ten[dr]ás ten[dr]á ten[dr]emos ten[dr]án",
-        "hacer": "[har]é [har]ás [har]á [har]emos [har]án",
+        "poder": "podré podrás podrá podremos podrán",
+        "tener": "tendré tendrás tendrá tendremos tendrán",
+        "hacer": "haré harás hará haremos harán",
       })}
       ${patterns([
-        ["The e drops out", "*po[dr]é*, *sa[br]é*, *ha[br]é*, *que[rr]é*", "{poder} {saber} {haber} {querer}"],
-        ["e or i → d", "*ten[dr]é*, *manten[dr]é*, *pon[dr]é*, *supon[dr]é*, *ven[dr]é*, *sal[dr]é*", "{tener} {mantener} {poner} {suponer} {venir} {salir}"],
-        ["Shortened", "*[har]é*, *[dir]é*", "{hacer} {decir}"],
+        ["The e drops out", "*podré*, *sabré*, *habré*, *querré*", "{poder} {saber} {haber} {querer}"],
+        ["e or i → d", "*tendré*, *mantendré*, *pondré*, *supondré*, *vendré*, *saldré*", "{tener} {mantener} {poner} {suponer} {venir} {salir}"],
+        ["Shortened", "*haré*, *diré*", "{hacer} {decir}"],
       ])}`,
 
     unique: `

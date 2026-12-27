@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 
 globalThis.window = {};
-for (const file of ["verbs", "rules"]) {
+for (const file of ["verbs", "irregular", "rules"]) {
   (0, eval)(readFileSync(new URL(`../js/${file}.js`, import.meta.url), "utf8"));
 }
 const { VERBS, RULES } = window;
@@ -40,6 +40,11 @@ for (const [type, text] of Object.entries(RULES)) {
   const listed = [...text.matchAll(/\{(.*?)\}/g)].map((m) => m[1]).sort().join();
   const expected = VERBS.filter((v) => v.types.includes(type)).map((v) => v.inf).sort().join();
   if (listed !== expected) problems.push(`${type}: lists ${listed}\n  expected ${expected}`);
+}
+// letters are marked as irregular in exactly the verbs that aren't regular
+for (const v of VERBS) {
+  const marked = TENSES.some((t) => v[t].some((_, i) => window.irregularPart(v, t, i)));
+  if (marked === v.types.includes("regular")) problems.push(`${v.inf}: irregular letters don't match its types`);
 }
 for (const t of new Set(VERBS.flatMap((v) => v.types))) if (!RULES[t]) problems.push(`no rules for "${t}"`);
 

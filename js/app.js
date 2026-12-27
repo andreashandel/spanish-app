@@ -81,6 +81,14 @@
     return s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   }
 
+  // a form as HTML, with its irregular letters marked (see js/irregular.js)
+  function markForm(verb, tense, person) {
+    const form = verb[tense][person];
+    const part = window.irregularPart(verb, tense, person);
+    if (!part) return form;
+    return form.slice(0, part[0]) + `<span class="irr">${form.slice(...part)}</span>` + form.slice(part[1]);
+  }
+
   // ---------------------------------------------------------------- DOM
   const $ = (id) => document.getElementById(id);
   const el = {
@@ -180,6 +188,7 @@
           `<button type="button" class="peek" tabindex="-1">show</button></div>`;
         const input = row.querySelector("input");
         input.dataset.expected = verb[t][i];
+        input.dataset.marked = markForm(verb, t, i);
         input.addEventListener("blur", () => gradeBox(input));
         input.addEventListener("input", () => {
           input.classList.remove("right", "almost", "wrong");
@@ -268,8 +277,21 @@
       input.readOnly = true;
       input.closest(".row").querySelector(".peek").hidden = true;
       input.closest(".row").querySelector(".correction")?.remove();
+      showIrregular(input);
     }
     checkComplete();
+  }
+
+  // Text inside an input can't be partly coloured, so the coloured form is laid
+  // over the box and the input's own text turns transparent.
+  function showIrregular(input) {
+    if (input.dataset.marked === input.dataset.expected) return; // a regular form
+    const overlay = document.createElement("div");
+    overlay.className = "answer marked";
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.innerHTML = input.dataset.marked;
+    input.classList.add("under-mark");
+    input.after(overlay);
   }
 
   // A box is finished once it's green (or yellow, in lenient mode). A box whose
@@ -285,7 +307,7 @@
     row.querySelector(".peek").hidden = true;
     const note = document.createElement("div");
     note.className = "correction";
-    note.textContent = "→ " + input.dataset.expected;
+    note.innerHTML = "→ " + input.dataset.marked;
     row.appendChild(note);
   }
 
@@ -367,7 +389,7 @@
       return;
     }
     el.verbList.innerHTML = items.map((v) => {
-      const cell = (t, i) => `<td>${v[t][i]}<small>${escapeHtml(v.english[t][i])}</small></td>`;
+      const cell = (t, i) => `<td>${markForm(v, t, i)}<small>${escapeHtml(v.english[t][i])}</small></td>`;
       const rows = PERSONS.map((person, i) =>
         `<tr><td>${person}</td>${cell("present", i)}${cell("preterite", i)}${cell("future", i)}</tr>`).join("");
       const rules = v.types.map((t) =>
@@ -403,10 +425,13 @@
 
   // ---------------------------------------------------------------- rules
   // the markup is explained at the top of js/rules.js
+  const markedForms = new Map(VERBS.flatMap((v) =>
+    Object.keys(TENSES).flatMap((t) => v[t].map((form, i) => [form, markForm(v, t, i)]))));
+
   function ruleHtml(text) {
     return text
       .replace(/\{(.+?)\}/g, '<button class="verb-link" type="button" data-verb="$1" lang="es">$1</button>')
-      .replace(/\*(.+?)\*/g, '<i lang="es">$1</i>')
+      .replace(/\*(.+?)\*/g, (_, form) => `<i lang="es">${markedForms.get(form) || form}</i>`)
       .replace(/\[(.+?)\]/g, "<b>$1</b>")
       .replace(/([\s>(])-(?=[a-záéí])/g, "$1\u2011"); // keep "-ar" on one line
   }
@@ -420,7 +445,7 @@
 
     $("view-rules").innerHTML =
       `<p class="rules-intro">How each type of verb is conjugated. A verb can belong to several types;
-        click any verb to see all its forms.</p>
+        click any verb to see all its forms. Irregular letters are <span class="irr">orange</span>.</p>
       <nav class="rules-nav" aria-label="Types of verbs">${ALL_TYPES.map((t) =>
         `<button type="button" data-rule="${t}">${TYPES[t].label}</button>`).join("")}</nav>` +
       ALL_TYPES.map((t) =>
