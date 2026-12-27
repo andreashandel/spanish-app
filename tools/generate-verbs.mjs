@@ -1,4 +1,4 @@
-// Generates js/verbs.js: the 100 verbs with their full present, preterite
+// Generates js/verbs.js: the 140 verbs with their full present, preterite
 // and future conjugations (yo, tú, él/ella/usted, nosotros, ellos/ellas/ustedes).
 //
 // Run with:  node tools/generate-verbs.mjs
@@ -62,7 +62,7 @@ const LIST = [
   ["llegar", "to arrive", [], {}],
   ["pasar", "to pass, to happen, to spend (time)", ["ocurrir", "suceder"], {}],
   ["deber", "to owe; should, must", [], {}],
-  ["poner", "to put, to place", ["colocar"], { yo: "pongo", pret: "pus", fut: "pondr" }],
+  ["poner", "to put, to place", ["colocar", "meter"], { yo: "pongo", pret: "pus", fut: "pondr" }],
   ["parecer", "to seem, to look like", [], { zco: true }],
   ["quedar", "to remain, to be left", ["quedarse", "permanecer"], {}],
   ["creer", "to believe", ["pensar"], {}],
@@ -129,15 +129,15 @@ const LIST = [
   ["traer", "to bring", ["llevar"], { yo: "traigo", pret: "traj" }],
   ["beber", "to drink", ["tomar"], {}],
   ["morir", "to die", ["morirse"], { stem: "ue" }],
-  ["aceptar", "to accept", [], {}],
+  ["aceptar", "to accept", ["asumir", "admitir"], {}],
   ["dormir", "to sleep", [], { stem: "ue" }],
-  ["suponer", "to suppose, to assume", [], { yo: "supongo", pret: "supus", fut: "supondr" }],
+  ["suponer", "to suppose, to assume", ["asumir"], { yo: "supongo", pret: "supus", fut: "supondr" }],
   ["comprender", "to understand, to comprehend", ["entender"], {}],
   ["lograr", "to achieve, to manage to", ["conseguir", "alcanzar"], {}],
   ["explicar", "to explain", [], {}],
   ["preguntar", "to ask (a question)", ["pedir"], {}],
   ["tocar", "to touch, to play (an instrument)", ["jugar"], {}],
-  ["reconocer", "to recognize, to admit", [], { zco: true }],
+  ["reconocer", "to recognize, to admit", ["admitir"], { zco: true }],
   ["estudiar", "to study", [], {}],
   ["alcanzar", "to reach, to catch up with", ["lograr", "llegar"], {}],
   ["nacer", "to be born", [], { zco: true }],
@@ -154,6 +154,50 @@ const LIST = [
   ["descubrir", "to discover", ["encontrar", "hallar"], {}],
   ["levantar", "to lift, to raise", ["alzar", "subir"], {}],
   ["intentar", "to try, to attempt", ["tratar", "probar"], {}],
+
+  // Most regular verbs above end in -ar, so here are 20 more regular -er and 20 more
+  // regular -ir verbs. They follow the top 100, ordered by how often their forms
+  // appear in Spanish film subtitles (hermitdave/FrequencyWords, 2018).
+  ["aprender", "to learn", [], {}],
+  ["romper", "to break, to tear", ["quebrar", "rasgar"], {}],
+  ["vender", "to sell", [], {}],
+  ["meter", "to put in, to insert", ["poner", "introducir", "insertar"], {}],
+  ["decidir", "to decide", [], {}],
+  ["subir", "to go up, to climb", ["ascender", "trepar", "escalar"], {}],
+  ["prometer", "to promise", [], {}],
+  ["responder", "to answer, to reply", ["contestar"], {}],
+  ["sobrevivir", "to survive", [], {}],
+  ["sufrir", "to suffer", ["padecer"], {}],
+  ["discutir", "to argue, to discuss", ["pelear", "debatir"], {}],
+  ["cometer", "to commit (an error, a crime)", [], {}],
+  ["compartir", "to share", [], {}],
+  ["esconder", "to hide", ["ocultar"], {}],
+  ["cubrir", "to cover", ["tapar"], {}],
+  ["admitir", "to admit, to let in", ["reconocer", "confesar", "aceptar"], {}],
+  ["unir", "to unite, to join", ["juntar"], {}],
+  ["temer", "to fear, to be afraid of", [], {}],
+  ["sorprender", "to surprise", [], {}],
+  ["asumir", "to take on, to accept (a responsibility)", ["aceptar"], {}],
+  ["interrumpir", "to interrupt", [], {}],
+  ["insistir", "to insist", [], {}],
+  ["asistir", "to attend (an event, a class)", ["acudir"], {}],
+  ["resistir", "to resist, to withstand", ["aguantar", "soportar"], {}],
+  ["acceder", "to access, to agree (to)", [], {}],
+  ["pretender", "to intend, to aim to", [], {}],
+  ["describir", "to describe", [], {}],
+  ["añadir", "to add", ["agregar", "sumar"], {}],
+  ["ofender", "to offend", ["insultar"], {}],
+  ["depender", "to depend (on)", [], {}],
+  ["confundir", "to confuse, to mix up", [], {}],
+  ["recorrer", "to travel around, to go through", ["atravesar"], {}],
+  ["ceder", "to give in, to yield", [], {}],
+  ["dividir", "to divide, to split", ["partir", "repartir"], {}],
+  ["proceder", "to proceed, to come from", [], {}],
+  ["coser", "to sew", [], {}],
+  ["conceder", "to grant, to concede", ["otorgar"], {}],
+  ["aburrir", "to bore", [], {}],
+  ["barrer", "to sweep", [], {}],
+  ["coincidir", "to coincide, to agree", [], {}],
 ];
 
 function replaceLast(str, from, to) {
@@ -279,6 +323,47 @@ const ENGLISH = {
   escuchar: "listen/listens/listened", cumplir: "fulfill/fulfills/fulfilled",
   ofrecer: "offer/offers/offered", descubrir: "discover/discovers/discovered",
   levantar: "lift/lifts/lifted", intentar: "try/tries/tried",
+  // the 40 extra regular verbs
+  aprender: "learn/learns/learned",
+  romper: "break/breaks/broke",
+  vender: "sell/sells/sold",
+  meter: "put/puts/put in",
+  decidir: "decide/decides/decided",
+  subir: "go/goes/went up",
+  prometer: "promise/promises/promised",
+  responder: "answer/answers/answered",
+  sobrevivir: "survive/survives/survived",
+  sufrir: "suffer/suffers/suffered",
+  discutir: "argue/argues/argued",
+  cometer: "commit/commits/committed",
+  compartir: "share/shares/shared",
+  esconder: "hide/hides/hid",
+  cubrir: "cover/covers/covered",
+  admitir: "admit/admits/admitted",
+  unir: "unite/unites/united",
+  temer: "fear/fears/feared",
+  sorprender: "surprise/surprises/surprised",
+  asumir: "take/takes/took on",
+  interrumpir: "interrupt/interrupts/interrupted",
+  insistir: "insist/insists/insisted",
+  asistir: "attend/attends/attended",
+  resistir: "resist/resists/resisted",
+  acceder: "access/accesses/accessed",
+  pretender: "intend/intends/intended",
+  describir: "describe/describes/described",
+  "añadir": "add/adds/added",
+  ofender: "offend/offends/offended",
+  depender: "depend/depends/depended",
+  confundir: "confuse/confuses/confused",
+  recorrer: "travel/travels/traveled around",
+  ceder: "give/gives/gave in",
+  dividir: "divide/divides/divided",
+  proceder: "proceed/proceeds/proceeded",
+  coser: "sew/sews/sewed",
+  conceder: "grant/grants/granted",
+  aburrir: "bore/bores/bored",
+  barrer: "sweep/sweeps/swept",
+  coincidir: "coincide/coincides/coincided",
 };
 const EN_PERSONS = ["I", "you", "he/she", "we", "they"];
 
@@ -353,7 +438,7 @@ const verbs = LIST.map(([inf, en, also, opts], i) => {
   return { rank: i + 1, inf, en, also, types: verbTypes(inf, opts, forms), ...forms, english: english(inf) };
 });
 
-if (verbs.length !== 100) throw new Error(`expected 100 verbs, got ${verbs.length}`);
+if (verbs.length !== 140) throw new Error(`expected 140 verbs, got ${verbs.length}`);
 const dupes = verbs.map((v) => v.inf).filter((v, i, a) => a.indexOf(v) !== i);
 if (dupes.length) throw new Error(`duplicate verbs: ${dupes}`);
 

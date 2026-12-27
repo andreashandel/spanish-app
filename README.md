@@ -1,4 +1,4 @@
-# Verbos: practice 100 common Spanish verbs
+# Verbos: practice 140 common Spanish verbs
 
 A small static web app for drilling Spanish verb conjugations. It shows the English
 meaning of a verb; you type the Spanish infinitive, then every form in the
@@ -29,7 +29,7 @@ No build step, no dependencies: just HTML, CSS and JavaScript, so it runs on Git
   verbs (*ser, estar, ir, haber*). A verb can have several types.
 - **Settings:** choose which tenses to practice, the types of verbs, how many of those
   (the 10 / 25 / 50 most common, or all), and the order (random or by frequency). Settings are saved in your browser.
-- **All verbs** tab: browse all 100 verbs with their types and full conjugation tables.
+- **All verbs** tab: browse all 140 verbs with their types and full conjugation tables.
 - **Rules** tab: how each type of verb is conjugated, with example tables and the verbs that
   follow each pattern. What you typed in *Practice* is kept while you look something up.
 - Keyboard flow: <kbd>Enter</kbd> grades the box and jumps to the next one that still needs
@@ -37,9 +37,14 @@ No build step, no dependencies: just HTML, CSS and JavaScript, so it runs on Git
 
 ## The verb list
 
-The list follows common Spanish verb-frequency lists. A few abstract verbs from those
+The first 100 follow common Spanish verb-frequency lists. A few abstract verbs from those
 lists (*formar, partir, realizar, utilizar, ocurrir, resultar*) were swapped for everyday
 ones (*comer, beber, dormir, comprar, usar, conducir*).
+
+Most regular verbs in that top 100 end in -ar, so 20 regular -er and 20 regular -ir verbs
+follow as numbers 101 to 140. They are common ones, ordered by how often they appear in the
+[FrequencyWords](https://github.com/hermitdave/FrequencyWords) list of Spanish film subtitles,
+but they are not strictly the next 40 most common verbs.
 
 ## Files
 
@@ -48,7 +53,7 @@ ones (*comer, beber, dormir, comprar, usar, conducir*).
 | `index.html` | The page |
 | `css/style.css` | Styles (light and dark mode) |
 | `js/app.js` | App logic: checking answers, progress, settings |
-| `js/verbs.js` | The 100 verbs with all conjugations (generated) |
+| `js/verbs.js` | The 140 verbs with all conjugations (generated) |
 | `js/irregular.js` | Finds the irregular letters of a form by comparing it with the regular one |
 | `js/rules.js` | Text of the *Rules* tab |
 | `tools/check-rules.mjs` | Checks the forms and verbs in `js/rules.js` against `js/verbs.js` |

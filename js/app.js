@@ -35,6 +35,7 @@
     settings = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}") };
   } catch { /* ignore */ }
   if (!["random", "rank"].includes(settings.order)) settings.order = "random";
+  if (settings.range === 100) settings.range = 1000; // "All of them", saved when there were 100 verbs
   settings.types = ALL_TYPES.filter((t) => [].concat(settings.types).includes(t));
   if (!settings.types.length) settings.types = ALL_TYPES;
 
