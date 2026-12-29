@@ -139,11 +139,11 @@ main { max-width: 980px; margin: 0 auto; padding: 8px 20px 48px; }
 .answer[readonly] { cursor: default; }
 /* coloured copy of a right answer, laid exactly over its box */
 .answer.marked {
-  grid-area: 1 / 2; pointer-events: none;
+  grid-area: 2 / 1; pointer-events: none;
   border-color: transparent; background: none;
   white-space: pre; overflow: hidden;
 }
-.answer.under-mark { grid-area: 1 / 2; color: transparent; }
+.answer.under-mark { grid-area: 2 / 1; color: transparent; }
 .irr { color: var(--accent); font-weight: 750; }
 
 .inf-row { display: flex; gap: 8px; max-width: 460px; }
@@ -200,17 +200,18 @@ main { max-width: 980px; margin: 0 auto; padding: 8px 20px 48px; }
 .tense h3 { margin: 0 0 10px; font: 600 18px/1.2 var(--serif); }
 .tense h3 small { font: 500 12px var(--font); color: var(--muted); margin-left: 6px; }
 
-.row { display: grid; grid-template-columns: 88px 1fr; align-items: center; gap: 2px 8px; margin-bottom: 10px; }
-.row-meta { grid-column: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 13px; }
-.en-form { color: var(--muted); font-style: italic; }
+/* one form: English on top, the box, then pronoun and "show" (or the shown answer) */
+.row { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; margin-bottom: 14px; }
+.en-form { font-size: 17px; font-weight: 600; line-height: 1.25; }
+.row-meta { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; line-height: 1.4; }
 .peek {
   border: 0; background: none; padding: 0 2px; cursor: pointer;
   color: var(--muted); font-size: 12px; text-decoration: underline; text-underline-offset: 2px;
 }
 .peek:hover { color: var(--accent); }
 .row:last-child { margin-bottom: 0; }
-.person { font-size: 14px; color: var(--muted); line-height: 1.15; }
-.correction { grid-column: 2; font-size: 14px; font-weight: 600; }
+.person { font-size: 12px; color: var(--muted); }
+.correction { font-size: 14px; line-height: 1.2; font-weight: 600; }
 .answer.revealed { border-color: var(--line); }
 
 .actions { display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
@@ -326,7 +327,6 @@ fieldset select { padding: 7px 10px; border: 1.5px solid var(--line); border-rad
   .topbar { padding: 14px 14px 4px; }
   main { padding: 6px 12px 36px; }
   .card { padding: 18px 16px; }
-  .row { grid-template-columns: 76px 1fr; }
   .accent-tip { display: none; }
   .verb-item summary { grid-template-columns: 28px 1fr; padding: 10px 12px; }
   .verb-item .en { grid-column: 2; margin-top: -8px; }

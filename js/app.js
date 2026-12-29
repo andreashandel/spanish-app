@@ -183,9 +183,9 @@
         row.className = "row";
         const id = `f-${t}-${i}`;
         row.innerHTML =
-          `<label class="person" for="${id}">${person}</label>` +
-          `<input id="${id}" class="answer" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">` +
-          `<div class="row-meta"><span class="en-form">${escapeHtml(verb.english[t][i])}</span>` +
+          `<label class="en-form" for="${id}">${escapeHtml(verb.english[t][i])}</label>` +
+          `<input id="${id}" class="answer" type="text" aria-describedby="${id}-who" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">` +
+          `<div class="row-meta"><span class="person" id="${id}-who">${person}</span>` +
           `<button type="button" class="peek" tabindex="-1">show</button></div>`;
         const input = row.querySelector("input");
         input.dataset.expected = verb[t][i];
@@ -309,7 +309,7 @@
     const note = document.createElement("div");
     note.className = "correction";
     note.innerHTML = "→ " + input.dataset.marked;
-    row.appendChild(note);
+    row.querySelector(".row-meta").appendChild(note); // takes the place of "show"
   }
 
   function checkComplete() {

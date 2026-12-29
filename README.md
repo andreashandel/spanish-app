@@ -17,7 +17,7 @@ No build step, no dependencies: just HTML, CSS and JavaScript, so it runs on Git
   only shown when you ask: *show* under a single box, or *Show answers* for all of them.
   After that the box stays editable, so you can retype it until it turns green.
   No scores or points.
-- **English for every form:** each box has its English translation underneath
+- **English for every form:** each box shows its English translation on top
   (*I speak*, *you spoke*, *they will speak*), and so does the *All verbs* table.
 - **Irregular letters in colour:** the part of a form that differs from the regular
   conjugation is orange (t**uv**iste, ten**g**o), in *All verbs*, in *Rules*, and in *Practice*
